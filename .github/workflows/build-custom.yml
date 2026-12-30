@@ -1,0 +1,56 @@
+name: Build Custom Web Assets
+
+on:
+  push:
+    branches:
+      - custom
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout custom branch
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build web assets
+        run: |
+          pnpm build
+          cp config/config.json.dist dist/
+          mkdir -p release
+          tar -czf release/web.tar.gz -C dist .
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: opencloud-web-custom
+          path: release/web.tar.gz
+          retention-days: 14
+
+      - name: Publish rolling custom-latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view custom-latest >/dev/null 2>&1; then
+            gh release upload custom-latest release/web.tar.gz --clobber
+          else
+            gh release create custom-latest release/web.tar.gz \
+              --target custom \
+              --title "Custom Web Assets (Rolling)" \
+              --notes "Automated build from the custom branch (hides SupportCard and Calendar)."
+          fi
