@@ -216,7 +216,13 @@ const loadAppUrl = useTask(function* (signal, viewMode: string) {
       throw new Error('Error in app server response')
     }
 
-    appUrl.value = response.data.app_url
+    if (isCollabora) {
+      const url = new URL(response.data.app_url)
+      url.searchParams.set('closebutton', '1')
+      appUrl.value = url.toString()
+    } else {
+      appUrl.value = response.data.app_url
+    }
     method.value = response.data.method
 
     if (response.data.form_parameters) {

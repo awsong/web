@@ -15,15 +15,17 @@
       <div v-if="isIE11" class="bg-role-surface-container text-center py-4">
         <p class="m-0" v-text="ieDeprecationWarning" />
       </div>
-      <top-bar />
+      <top-bar v-if="!isCollaboraApp" />
     </div>
     <div
       id="web-content-main"
-      class="flex flex-col items-start justify-start grow shrink basis-auto px-2 pb-2 overflow-y-hidden"
+      class="flex flex-col items-start justify-start grow shrink basis-auto overflow-y-hidden"
+      :class="isCollaboraApp ? 'p-0' : 'px-2 pb-2'"
     >
       <!-- relative for the floating action button, so it stays inside the app content, e.g. above the embed actions -->
       <div
-        class="app-container relative flex bg-role-surface-container rounded-xl size-full overflow-hidden"
+        class="app-container relative flex bg-role-surface-container size-full overflow-hidden"
+        :class="{ 'rounded-xl': !isCollaboraApp }"
       >
         <app-loading-spinner v-if="isLoading" />
         <template v-else>
@@ -33,7 +35,8 @@
           <router-view
             v-for="name in ['default', 'app', 'fullscreen']"
             :key="`router-view-${name}`"
-            class="app-content border w-full bg-role-surface rounded-xl transition-all duration-350 ease-[cubic-bezier(0.34,0.11,0,1.12)]"
+            class="app-content w-full bg-role-surface transition-all duration-350 ease-[cubic-bezier(0.34,0.11,0,1.12)]"
+            :class="{ 'border rounded-xl': !isCollaboraApp }"
             :name="name"
           />
         </template>
@@ -85,6 +88,9 @@ const { $gettext } = useGettext()
 const { navItems } = useNavItems()
 const { requestExtensions } = useExtensionRegistry()
 const activeApp = useActiveApp()
+const isCollaboraApp = computed(() =>
+  unref(activeApp)?.toLowerCase().startsWith('external-collabora')
+)
 const { isLoading: isGlobalProgressActive, currentProgress: globalProgress } = useLoadingState()
 
 const { height: headerHeight } = useElementSize(useTemplateRef<HTMLElement>('header'))
