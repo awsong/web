@@ -58,7 +58,6 @@
       </div>
       <div class="flex flex-col gap-2">
         <custom-component-target :extension-point="dynamicExtensionPointBottom" />
-        <support-card v-if="!options.disableSponsorLink && !isEmbedModeEnabled" class="mx-3 mt-4" />
         <version-check v-if="!isEmbedModeEnabled" class="mx-3 text-xs">
           <span v-text="backendVersion" />
         </version-check>
@@ -68,11 +67,9 @@
 </template>
 
 <script setup lang="ts">
-import { storeToRefs } from 'pinia'
 import { computed, ref, unref, useTemplateRef } from 'vue'
 import { watchDebounced } from '@vueuse/core'
 import SidebarNavItem from './SidebarNavItem.vue'
-import SupportCard from './SupportCard.vue'
 import {
   useCapabilityStore,
   VersionCheck,
@@ -84,7 +81,6 @@ import {
   useActiveApp,
   useExtensionRegistry,
   FloatingActionButtonExtension,
-  useConfigStore,
   useEmbedMode
 } from '@opencloud-eu/web-pkg'
 import { useSidebarNavStore } from '../../composables/sidebarNav'
@@ -103,8 +99,6 @@ const { requestExtensions } = useExtensionRegistry()
 const { isTablet } = useIsMobile()
 const appName = useCurrentAppName()
 
-const configStore = useConfigStore()
-const { options } = storeToRefs(configStore)
 const { isEnabled: isEmbedModeEnabled } = useEmbedMode()
 
 const dynamicExtensionPointTop = computed<ExtensionPoint<CustomComponentExtension>>(() => ({

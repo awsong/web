@@ -1,26 +1,15 @@
-import { computed, markRaw, unref } from 'vue'
+import { computed, markRaw } from 'vue'
 import { preferencesPanelExtensionPoint } from './extensionPoints'
 import AppTokens from './components/Account/AppTokens.vue'
 import {
   AccountExtension,
-  AppMenuItemExtension,
   DefaultProgressBar,
   defineExtension,
   progressBarExtensionPoint,
-  useCapabilityStore,
-  useUserStore,
   $gettext
 } from '@opencloud-eu/web-pkg'
-import { storeToRefs } from 'pinia'
 
 export const extensions = () => {
-  const capabilityStore = useCapabilityStore()
-  const userStore = useUserStore()
-  const { supportRadicale } = storeToRefs(capabilityStore)
-  const { user } = storeToRefs(userStore)
-
-  const showCalender = computed(() => unref(user) && unref(supportRadicale))
-
   return computed(() => [
     {
       id: 'com.github.opencloud-eu.web.runtime.preferences-panels.app-tokens',
@@ -36,18 +25,6 @@ export const extensions = () => {
       userPreference: {
         optionLabel: $gettext('Default progress bar')
       }
-    }),
-    ...(unref(showCalender)
-      ? [
-          {
-            id: 'com.github.opencloud-eu.web.runtime.app-menu-item.Calendar',
-            type: 'appMenuItem',
-            label: () => $gettext('Calendar Setup'),
-            color: '#0478d4',
-            icon: 'calendar',
-            path: '/account/calendar-setup'
-          } as AppMenuItemExtension
-        ]
-      : [])
+    })
   ])
 }
